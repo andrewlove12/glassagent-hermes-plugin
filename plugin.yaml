@@ -26,10 +26,10 @@ config_schema:
     type: secret
     env: GLASSAGENT_PUSH_ENCRYPTION_KEY
     label: "Encryption key"
-    description: "base64url 32-byte key shared with the iPhone (stored in .env)."
+    description: "Shared key from GlassAgent pairing (stored in .env)."
     required: true
   glassagent.push.mutes:
-    type: json
+    type: list
     label: "Muted threads"
     description: "Thread hashes or session ids that do not push."
     required: false
