@@ -1,0 +1,35 @@
+name: glassagent-push
+version: "0.1.0"
+description: "Encrypted, fire-and-forget GlassAgent push notifications on post_llm_call. Inert until configured."
+author: "GlassSec / Andrew Love"
+kind: standalone
+provides_hooks:
+  - post_llm_call
+config_schema:
+  relay_url:
+    type: string
+    label: "Push relay URL"
+    description: "https URL of the GlassAgent push relay."
+    required: true
+  sender_id:
+    type: string
+    label: "Sender ID"
+    description: "Sender id from GlassAgent pairing."
+    required: true
+  sender_secret:
+    type: secret
+    env: GLASSAGENT_PUSH_SENDER_SECRET
+    label: "Sender secret"
+    description: "Pairing secret from GlassAgent (stored in .env)."
+    required: true
+  encryption_key:
+    type: secret
+    env: GLASSAGENT_PUSH_ENCRYPTION_KEY
+    label: "Encryption key"
+    description: "base64url 32-byte key shared with the iPhone (stored in .env)."
+    required: true
+  glassagent.push.mutes:
+    type: json
+    label: "Muted threads"
+    description: "Thread hashes or session ids that do not push."
+    required: false

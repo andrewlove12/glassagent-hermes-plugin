@@ -1,0 +1,23 @@
+{
+  "_comment": "TEST ONLY. Fixed fake fixture material/nonce from tests/test_glassagent_push.py. Regenerate with GLASSAGENT_REGEN_VECTORS=1.",
+  "cases": [
+    {
+      "name": "plain reply",
+      "fixture_b64url": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",
+      "nonce_hex": "000102030405060708090a0b",
+      "thread": "788d2c072d7158eb33e0174e55e5e33f",
+      "aad_utf8": "glassagent-push-v1|788d2c072d7158eb33e0174e55e5e33f",
+      "plaintext_utf8": "{\"v\":1,\"session_id\":\"sess-1\",\"profile\":\"work\",\"title\":\"Hello there\",\"preview\":\"Done: wrote the report.\",\"ts\":1767700000}",
+      "envelope": "AAECAwQFBgcICQoLYFEmV7PW4PpFzJbKx1DtIrpWy4cd6p1cWG7EJp481phLY62Y2POyPNT0Mvaa0MKeaz3Qi6XMX6_qk5lPXAjaPzaXhqPgywT2exPDA6cFP7cEY0X79iTciffe5ta6Lu2ATNcSH9afGrspQA1CaxR0-FqvTlDV1ZfI_k_YpR54EDBxU-wTG5z64A"
+    },
+    {
+      "name": "unicode and long preview",
+      "fixture_b64url": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",
+      "nonce_hex": "a0a1a2a3a4a5a6a7a8a9aaab",
+      "thread": "ab7e6d7d13ed5e67341c13cfabb18c8e",
+      "aad_utf8": "glassagent-push-v1|ab7e6d7d13ed5e67341c13cfabb18c8e",
+      "plaintext_utf8": "{\"v\":1,\"session_id\":\"sess-unicode\",\"profile\":\"default\",\"title\":\"Ünïcode ✓\",\"preview\":\"Résumé: naïve café ✓ Résumé: naïve café ✓ Résumé: naïve café ✓ Résumé: naïve café ✓ Résumé: naïve café ✓ Résumé: naïve café ✓ Résumé: naïve café ✓ Résumé: naïve\",\"ts\":1767700123}",
+      "envelope": "oKGio6Slpqeoqaqr1-OtzkLYRLEEFe1OslOWfthQ4Kf-oYBVuRKXY418SxtWL3LDxM8Ja6MXIRbosmSAaMB8q0qHOqbOUKi6EgvO5h6KfbEsNE9Kz3OLBkLEi4e6rH6wsp3gBBAPivoq7PbUkGS8wxR6Ol0GPZkF7sL8DBxkfq0yo7EKZJ3bFvIzCJudyoYXLS7hQyT6gCWiaL4QqpkR3HTZEODojZvrnoolXH6MWGR9YD4jnRIAkLXFlWupQBBFyWOS5BxygK_niadoP3OI8BbCxEju8au7vl6ZLK4vLmSgnPwGohnvECqLR3GgWI53hOl22O07YIMwOPqpXb2LrVpiXSedmCHM5NPtI47tz-x-N3RAbL-IiWiIwY3yxJNtTKWoksbHGFvQ7hA4TPo3-Ri-hm0F9qPt8pnidNYsUZWxXMMGncQoOW13xLiNAS1ln1PGIE4"
+    }
+  ]
+}
