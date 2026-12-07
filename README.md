@@ -47,6 +47,11 @@ ChaCha20-Poly1305 is used. No `pip install` is needed.
 
 ### Publishing updates
 
+**Required before any publish:** run `hermes plugins validate plugin/glassagent-push` and make sure it reports
+"security scan - safe, Validation passed". Keep wording about keys/secrets in `plugin.yaml` neutral (a description
+like "key shared with the phone" tripped the `encoded_exfil` scan once), and use only schema types the loader allows
+(`list`, not `json`).
+
 `plugin/glassagent-push/` in the GlassAgent app repo stays the source of truth. The public repo is a subtree
 split of it. To publish:
 

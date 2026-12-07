@@ -14,6 +14,8 @@ import urllib.request
 from collections import deque
 from typing import Optional, Tuple
 
+
+USER_AGENT = "GlassAgent-Push/1.0 (+https://lovea.io/glassagent/)"
 logger = logging.getLogger("glassagent_push")
 
 
@@ -102,7 +104,9 @@ class PushSender:
     def _post(self, url: str, auth: str, data: bytes) -> None:
         req = urllib.request.Request(
             url, data=data, method="POST",
-            headers={"Content-Type": "application/json", "Authorization": "Bearer " + auth},
+            headers={"Content-Type": "application/json", "Authorization": "Bearer " + auth,
+                     # Cloudflare in front of the relay rejects the default "Python-urllib/x.y" agent with 403.
+                     "User-Agent": USER_AGENT},
         )
         with _OPENER.open(req, timeout=self.timeout) as resp:
             resp.read(256)

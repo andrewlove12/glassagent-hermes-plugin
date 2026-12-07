@@ -1,5 +1,5 @@
 name: glassagent-push
-version: "0.1.0"
+version: "0.1.1"
 description: "Encrypted, fire-and-forget GlassAgent push notifications on post_llm_call. Inert until configured."
 author: "GlassSec / Andrew Love"
 kind: standalone
