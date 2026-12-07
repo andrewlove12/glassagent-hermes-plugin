@@ -526,3 +526,15 @@ class TestVectorFileTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CronTurnsAreNotPushed(unittest.TestCase):
+    def test_cron_platform_skipped(self):
+        self.assertEqual(PKG._skip_reason({"platform": "cron"}, "Job output"), "cron")
+
+    def test_cron_prompt_prefix_skipped(self):
+        self.assertEqual(PKG._skip_reason(
+            {"platform": "", "user_message": "[IMPORTANT: You are running as a scheduled cron job. x"}, "Out"), "cron")
+
+    def test_normal_reply_not_skipped(self):
+        self.assertIsNone(PKG._skip_reason({"platform": "tui", "user_message": "hi"}, "Hello"))

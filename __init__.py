@@ -30,11 +30,20 @@ _SUBAGENT_FLAGS = ("is_subagent", "subagent", "parent_session_id", "parent_subag
                    "child_subagent_id", "child_session_id")
 
 
+_CRON_PROMPT_PREFIX = "[IMPORTANT: You are running as a scheduled cron job"
+
+
 def _skip_reason(kwargs: dict, text: Any) -> Optional[str]:
     if kwargs.get("interrupted") or kwargs.get("completed") is False:
         return "interrupted"
     if kwargs.get("platform") == "subagent" or any(kwargs.get(k) for k in _SUBAGENT_FLAGS):
         return "subagent"
+    # Scheduled jobs are not replies to the user; their output is delivered by the job's own target.
+    if kwargs.get("platform") == "cron":
+        return "cron"
+    prompt = kwargs.get("user_message")
+    if isinstance(prompt, str) and prompt.lstrip().startswith(_CRON_PROMPT_PREFIX):
+        return "cron"
     if not isinstance(text, str) or not text.strip():
         return "empty"
     if is_silent_reply(text):
