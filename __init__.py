@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Any, Optional
+from typing import Any, FrozenSet, Optional
 
 from ._config import load_settings, profile_name, set_settings_source
 from ._envelope import (
@@ -48,12 +48,32 @@ def _skip_reason(kwargs: dict, text: Any) -> Optional[str]:
         return "empty"
     if is_silent_reply(text):
         return "silent"
+    session_id = kwargs.get("session_id")
+    if isinstance(session_id, str) and session_id.strip():
+        settings = load_settings()
+        if settings is not None and is_muted(settings.mutes, session_id, profile_name()):
+            return "muted"
     return None
+
+
+def is_muted(mutes: FrozenSet[str], session_id: str, profile: str) -> bool:
+    """Exact match on ``session:<id>`` or ``bot:<profile>`` (keys are stored lowercase by _config).
+
+    Legacy keys (bare session id, thread hash) keep working for existing installs.
+    """
+    if not mutes:
+        return False
+    sid = session_id.strip().lower()
+    keys = ("session:" + sid, "bot:" + profile.strip().lower(), sid,
+            thread_id(profile, session_id))
+    return any(key in mutes for key in keys)
 
 
 def _push(kwargs: dict) -> None:
     text = kwargs.get("assistant_response")
-    if _skip_reason(kwargs, text):
+    reason = _skip_reason(kwargs, text)
+    if reason:
+        logger.debug("glassagent-push skipped: %s", reason)
         return
     settings = load_settings()
     if settings is None:
@@ -63,8 +83,6 @@ def _push(kwargs: dict) -> None:
         return
     profile = profile_name()
     thread = thread_id(profile, session_id)
-    if thread in settings.mutes or session_id.lower() in settings.mutes:
-        return
     preview = sanitize_preview(text)
     if not preview:
         return

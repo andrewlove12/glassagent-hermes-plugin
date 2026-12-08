@@ -160,6 +160,10 @@ def _pick(data: dict, key: str, env: Optional[str] = None) -> Any:
     return None
 
 
+MAX_MUTES = 1000
+MAX_MUTE_LEN = 256
+
+
 def load_settings() -> Optional[Settings]:
     """Return usable settings, or None (unconfigured, unreadable or invalid)."""
     try:
@@ -173,7 +177,9 @@ def load_settings() -> Optional[Settings]:
         raw_mutes = _pick(data, MUTES_KEY) or []
         if not isinstance(raw_mutes, list):
             raw_mutes = []
-        mutes = frozenset(m.strip().lower() for m in raw_mutes if isinstance(m, str) and m.strip())
+        # Bounded: a broken or hostile writer cannot bloat what every turn loads.
+        mutes = frozenset(m.strip().lower() for m in raw_mutes[:MAX_MUTES]
+                          if isinstance(m, str) and m.strip() and len(m.strip()) <= MAX_MUTE_LEN)
         return Settings(relay_url=relay, sender_id=sender_id, sender_secret=secret,
                         key=key, mutes=mutes)
     except Exception:

@@ -80,20 +80,38 @@ Create `glassagent-push.json` in the plugin data directory of the profile:
   "sender_id": "<sender id from pairing>",
   "sender_secret": "<sender secret from pairing>",
   "encryption_key": "<base64url of the 32-byte pairing key, no padding>",
-  "glassagent.push.mutes": ["<thread hash or session id>"]
+  "glassagent.push.mutes": ["session:<session id>", "bot:<profile name>"]
 }
 ```
 
 - `relay_url`: `https://` required (`http://` only for `localhost` / loopback). No query or fragment.
 - `sender_id` must not contain `.` or whitespace. `sender_secret` must not contain whitespace.
 - `encryption_key` must decode to exactly 32 bytes; otherwise the plugin stays inert.
-- `glassagent.push.mutes`: thread hashes or session ids the app wants silenced. Matched
-  case-insensitively, read on every turn, so app edits take effect without a restart.
+- `glassagent.push.mutes`: list of mute keys, read on every turn so app edits take effect without a
+  restart. Non-string items and a non-list value are ignored (they never mute everything).
+  See "Muted chats" below.
 
 **Permissions:** on POSIX run `chmod 600` on the file; the plugin logs a warning when it is group- or
 world-readable. On Windows, Python cannot set POSIX modes: restrict the file with NTFS ACLs (only
 your user account), e.g. `icacls <file> /inheritance:r /grant:r %USERNAME%:F`. The plugin does not
 check Windows ACLs.
+
+## Muted chats (0.1.3)
+
+A turn is skipped, with no relay call, when `glassagent.push.mutes` contains either key:
+
+- `session:<id>`: the turn's Hermes `session_id`, e.g. `session:20261207_abc`.
+- `bot:<profile>`: the running profile's name (the same name used in the envelope thread hash). The
+  default profile is `default`. A `bot:work` key mutes only the `work` profile.
+
+Matching is exact string equality after trimming and lowercasing both sides; there is no prefix or
+wildcard matching. Legacy entries (a bare session id or a thread hash) still mute, for existing
+installs. Anything else in the list is ignored: an empty list, a missing key, a string or other
+non-list value, and non-string items. None of these mute anything.
+
+A muted turn logs one debug line with the reason `muted`. It never logs message text or keys.
+Mutes are enforced by the plugin on the sending side, before encryption and the POST. They cannot
+suppress an alert that has already been delivered.
 
 ## Tests
 
